@@ -1,4 +1,4 @@
-import Domain_Standard
+import RFC_1123
 import Foundation
 import RFC_3986
 import Testing
@@ -54,7 +54,7 @@ extension `IETF.RFC.6265.Set.Cookie Tests` {
                 pair: try .init(name: "SID", value: "31d4d96e407aad42"),
                 expires: "Wed, 09 Jun 2021 10:18:14 GMT",
                 maxAge: 3600,
-                domain: try Domain("example.com"),
+                domain: try IETF.RFC.`1123`.Domain("example.com"),
                 path: try IETF.RFC.`3986`.URI.Path("/"),
                 secure: true,
                 httpOnly: true,

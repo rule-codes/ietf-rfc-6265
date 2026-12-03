@@ -1,6 +1,7 @@
-public import Domain_Standard
+public import RFC_1123
 public import RFC_3986
 #if !hasFeature(Embedded)
+    import RFC_1123_Foundation_Integration
     import RFC_3986_Foundation_Integration
 #endif
 
@@ -16,7 +17,7 @@ extension IETF.RFC.`6265`.Set {
 
         public var maxAge: Int?
 
-        public var domain: Domain?
+        public var domain: IETF.RFC.`1123`.Domain?
 
         public private(set) var path: IETF.RFC.`3986`.URI.Path?
 
@@ -32,7 +33,7 @@ extension IETF.RFC.`6265`.Set {
             // REASON: The Expires attribute's text, kept as sent so a Set-Cookie line round-trips; RFC 6265 5.1.1 has user agents parse it leniently and the tests keep expires=now; looked at RFC_3339.DateTime, ISO_8601.DateTime and HTTP.Date, which would lose such values, and none is among this package's dependencies.
             expires: String? = nil,
             maxAge: Int? = nil,
-            domain: Domain? = nil,
+            domain: IETF.RFC.`1123`.Domain? = nil,
             path: IETF.RFC.`3986`.URI.Path? = nil,
 
             secure: Bool = false,
@@ -91,7 +92,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
         }
         var expires: String?
         var maxAge: Int?
-        var domain: Domain?
+        var domain: IETF.RFC.`1123`.Domain?
         var path: IETF.RFC.`3986`.URI.Path?
         var secure = false
         var httpOnly = false
@@ -119,7 +120,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
                 maxAge = Int(attributeValue) ?? (isNegative ? Int.min : Int.max)
 
             case "domain":
-                domain = try? Domain(attributeValue.first == "." ? attributeValue.dropFirst() : attributeValue)
+                domain = try? IETF.RFC.`1123`.Domain(attributeValue.first == "." ? attributeValue.dropFirst() : attributeValue)
 
             case "path":
                 path =
@@ -184,7 +185,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
                 pair: try container.decode(IETF.RFC.`6265`.Cookie.Pair.self, forKey: .pair),
                 expires: try container.decodeIfPresent(String.self, forKey: .expires),
                 maxAge: try container.decodeIfPresent(Int.self, forKey: .maxAge),
-                domain: try container.decodeIfPresent(Domain.self, forKey: .domain),
+                domain: try container.decodeIfPresent(IETF.RFC.`1123`.Domain.self, forKey: .domain),
                 path: try container.decodeIfPresent(IETF.RFC.`3986`.URI.Path.self, forKey: .path),
                 secure: try container.decode(Bool.self, forKey: .secure),
                 httpOnly: try container.decode(Bool.self, forKey: .httpOnly),

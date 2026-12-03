@@ -20,7 +20,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
-        .package(url: "https://github.com/rule-codes/domain-standard", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-1123", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-9110", branch: "main"),
     ],
     targets: [
@@ -28,7 +28,12 @@ let package = Package(
             name: "RFC 6265",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "Domain Standard", package: "domain-standard"),
+                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
+                .product(
+                    name: "RFC 1123 Foundation Integration",
+                    package: "ietf-rfc-1123",
+                    condition: .when(platforms: [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS, .linux, .windows, .android, .openbsd])
+                ),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(
                     name: "RFC 3986 Foundation Integration",
@@ -42,7 +47,7 @@ let package = Package(
             name: "RFC 6265 Tests",
             dependencies: [
                 .target(name: "RFC 6265"),
-                .product(name: "Domain Standard", package: "domain-standard"),
+                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "RFC 9110", package: "ietf-rfc-9110"),
             ]
