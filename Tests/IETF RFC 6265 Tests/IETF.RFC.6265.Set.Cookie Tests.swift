@@ -3,13 +3,22 @@ import RFC_1123
 import RFC_3986
 import Testing
 
-@testable import RFC_6265
+@testable import IETF_RFC_6265
 
 struct `IETF.RFC.6265.Set.Cookie Tests` {}
 
 extension `IETF.RFC.6265.Set.Cookie Tests` {
     @Suite
     struct Unit {
+        @Test
+        func `Max-Age takes any integer type`() throws {
+            let pair = try IETF.RFC.`6265`.Cookie.Pair(name: "id", value: "1")
+            #expect(try IETF.RFC.`6265`.Set.Cookie(pair: pair, maxAge: UInt16(60)).maxAge == 60)
+            #expect(try IETF.RFC.`6265`.Set.Cookie(pair: pair, maxAge: Int8(-1)).maxAge == -1)
+            #expect(try IETF.RFC.`6265`.Set.Cookie(pair: pair, maxAge: UInt64.max).maxAge == Int.max)
+            #expect(try IETF.RFC.`6265`.Set.Cookie(pair: pair).maxAge == nil)
+        }
+
         @Test
         func `parses a bare cookie pair`() throws {
             let setCookie = try IETF.RFC.`6265`.Set.Cookie("SID=31d4d96e407aad42")

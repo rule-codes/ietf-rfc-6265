@@ -13,8 +13,8 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 6265",
-            targets: ["RFC 6265"]
+            name: "IETF RFC 6265",
+            targets: ["IETF RFC 6265"]
         )
     ],
     dependencies: [
@@ -25,7 +25,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 6265",
+            name: "IETF RFC 6265",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "RFC 1123", package: "ietf-rfc-1123"),
@@ -44,9 +44,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 6265 Tests",
+            name: "IETF RFC 6265 Tests",
             dependencies: [
-                .target(name: "RFC 6265"),
+                .target(name: "IETF RFC 6265"),
                 .product(name: "RFC 1123", package: "ietf-rfc-1123"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "RFC 9110", package: "ietf-rfc-9110"),

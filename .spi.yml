@@ -2,4 +2,4 @@ version: 1
 builder:
   configs:
   - documentation_targets:
-    - RFC 6265
+    - IETF RFC 6265

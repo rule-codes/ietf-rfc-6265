@@ -27,12 +27,13 @@ extension IETF.RFC.`6265`.Set {
 
         public private(set) var extensions: [String]
 
-        public init(
+        /// A cookie with its attributes. `maxAge` is the Max-Age attribute, a number of seconds that can be 0 or negative (RFC 6265 section 5.2.2), of any integer type; a value outside `Int` is clamped to `Int.min` or `Int.max`, as the parser does.
+        public init<MaxAge: BinaryInteger>(
             pair: IETF.RFC.`6265`.Cookie.Pair,
             // swift-linter:disable:next raw concept
             // REASON: The Expires attribute's text, kept as sent so a Set-Cookie line round-trips; RFC 6265 5.1.1 has user agents parse it leniently and the tests keep expires=now; looked at RFC_3339.DateTime, ISO_8601.DateTime and HTTP.Date, which would lose such values, and none is among this package's dependencies.
             expires: String? = nil,
-            maxAge: Int? = nil,
+            maxAge: MaxAge? = Int?.none,
             domain: IETF.RFC.`1123`.Domain? = nil,
             path: IETF.RFC.`3986`.URI.Path? = nil,
 
@@ -48,13 +49,50 @@ extension IETF.RFC.`6265`.Set {
             }
             self.pair = pair
             self.expires = expires
-            self.maxAge = maxAge
+            self.maxAge = maxAge.map { Int(clamping: $0) }
             self.domain = domain
             self.path = path
             self.secure = secure
             self.httpOnly = httpOnly
             self.extensions = extensions
         }
+    }
+}
+
+extension IETF.RFC.`6265`.Set.Cookie {
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: .init(pair: $0, expires: $1, maxAge: $2 as Int?, domain: $3, path: $4, secure: $5, httpOnly: $6, extensions: $7)"
+    )
+    @_disfavoredOverload
+    public init(
+        pair: IETF.RFC.`6265`.Cookie.Pair,
+        // swift-linter:disable:next raw concept
+        // REASON: The Expires attribute's text, as in the initializer this one forwards to.
+        expires: String? = nil,
+        maxAge: Int? = nil,
+        domain: IETF.RFC.`1123`.Domain? = nil,
+        path: IETF.RFC.`3986`.URI.Path? = nil,
+        // swift-linter:disable:next bool public parameter
+        // REASON: The forwarder keeps the old signature; the initializer it forwards to stores secure as the property of that name.
+        secure: Bool = false,
+        // swift-linter:disable:next bool public parameter
+        // REASON: The forwarder keeps the old signature; the initializer it forwards to stores httpOnly as the property of that name.
+        httpOnly: Bool = false,
+        extensions: [String] = []
+    ) throws(Error) {
+        try self.init(
+            pair: pair,
+            expires: expires,
+            maxAge: maxAge as Int?,
+            domain: domain,
+            path: path,
+            secure: secure,
+            httpOnly: httpOnly,
+            extensions: extensions
+        )
     }
 }
 
@@ -120,17 +158,14 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
                 maxAge = Int(attributeValue) ?? (isNegative ? Int.min : Int.max)
 
             case "domain":
-                domain = try? IETF.RFC.`1123`.Domain(attributeValue.first == "." ? attributeValue.dropFirst() : attributeValue)
+                do throws(IETF.RFC.`1123`.Domain.Error) {
+                    domain = try IETF.RFC.`1123`.Domain(attributeValue.first == "." ? attributeValue.dropFirst() : attributeValue)
+                } catch {
+                    domain = nil
+                }
 
             case "path":
-                path =
-                    if attributeValue.first == "/", let candidate = try? IETF.RFC.`3986`.URI.Path(attributeValue),
-                        Self.isAttributeValue(candidate.description)
-                    {
-                        candidate
-                    } else {
-                        nil
-                    }
+                path = Self.path(attributeValue)
 
             case "secure" where parts.count == 1:
                 secure = true
@@ -152,6 +187,18 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
             httpOnly: httpOnly,
             extensions: extensions
         )
+    }
+
+    /// The Path attribute's value as a path, or `nil` when it does not start with `/`, is not a path, or holds a character that an attribute value cannot hold.
+    private static func path(_ value: some StringProtocol) -> IETF.RFC.`3986`.URI.Path? {
+        guard value.first == "/" else { return nil }
+        let candidate: IETF.RFC.`3986`.URI.Path
+        do throws(IETF.RFC.`3986`.URI.Path.Error) {
+            candidate = try IETF.RFC.`3986`.URI.Path(value)
+        } catch {
+            return nil
+        }
+        return isAttributeValue(candidate.description) ? candidate : nil
     }
 
     private static func isAttributeValue(_ value: some StringProtocol) -> Bool {

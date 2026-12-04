@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_6265
+@testable import IETF_RFC_6265
 
 enum `IETF.RFC.6265.Cookie Lookup Tests` {}
 

@@ -2,11 +2,11 @@ import Foundation
 import RFC_9110
 import Testing
 
-@testable import RFC_6265
+@testable import IETF_RFC_6265
 
-struct RFC_6265_Cookie_Tests {}
+struct `IETF.RFC.6265.Cookie Tests` {}
 
-extension RFC_6265_Cookie_Tests {
+extension `IETF.RFC.6265.Cookie Tests` {
     @Suite
     struct Unit {
         @Test
