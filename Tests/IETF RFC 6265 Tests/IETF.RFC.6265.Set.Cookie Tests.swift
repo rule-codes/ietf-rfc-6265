@@ -1,6 +1,6 @@
 import Foundation
-import RFC_1123
-import RFC_3986
+import IETF_RFC_1123
+import IETF_RFC_3986
 import Testing
 
 @testable import IETF_RFC_6265

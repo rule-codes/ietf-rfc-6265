@@ -1,8 +1,8 @@
-public import RFC_1123
-public import RFC_3986
+public import IETF_RFC_1123
+public import IETF_RFC_3986
 #if !hasFeature(Embedded)
-    import RFC_1123_Foundation_Integration
-    import RFC_3986_Foundation_Integration
+    import IETF_RFC_1123_Foundation_Integration
+    import IETF_RFC_3986_Foundation_Integration
 #endif
 
 extension IETF.RFC.`6265`.Set {

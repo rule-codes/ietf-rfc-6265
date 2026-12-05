@@ -28,28 +28,28 @@ let package = Package(
             name: "IETF RFC 6265",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
                 .product(
-                    name: "RFC 1123 Foundation Integration",
+                    name: "IETF RFC 1123 Foundation Integration",
                     package: "ietf-rfc-1123",
                     condition: .when(platforms: [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS, .linux, .windows, .android, .openbsd])
                 ),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(
-                    name: "RFC 3986 Foundation Integration",
+                    name: "IETF RFC 3986 Foundation Integration",
                     package: "ietf-rfc-3986",
                     condition: .when(platforms: [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS, .linux, .windows, .android, .openbsd])
                 ),
-                .product(name: "RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
         .testTarget(
             name: "IETF RFC 6265 Tests",
             dependencies: [
                 .target(name: "IETF RFC 6265"),
-                .product(name: "RFC 1123", package: "ietf-rfc-1123"),
-                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "RFC 9110", package: "ietf-rfc-9110"),
+                .product(name: "IETF RFC 1123", package: "ietf-rfc-1123"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
     ],
