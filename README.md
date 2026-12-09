@@ -1,6 +1,6 @@
 # ietf-rfc-6265
 
-Use this package when you need to read or write the Cookie request header or a Set-Cookie response header as text. Start from `IETF.RFC.`6265`.Cookie` for a Cookie header and from `IETF.RFC.`6265`.Set.Cookie` for a Set-Cookie header. It doesn't store cookies, match them to requests or check dates, domains or paths. For a cookie toolkit built on top of it, use swift-http-cookies.
+Use this package when you need to read or write the Cookie request header or a Set-Cookie response header as text. Start from `IETF.RFC.`6265`.Cookie` for a Cookie header and from `IETF.RFC.`6265`.Set.Cookie` for a Set-Cookie header. It doesn't store cookies, match them to requests or check dates, domains or paths. For a cookie toolkit built on top of it, use ietf-rfc-6265.
 
 ## Laws
 
