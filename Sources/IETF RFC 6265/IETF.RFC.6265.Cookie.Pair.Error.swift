@@ -1,6 +1,6 @@
 extension IETF.RFC.`6265`.Cookie.Pair {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case missingNameValueSeparator(String)
 

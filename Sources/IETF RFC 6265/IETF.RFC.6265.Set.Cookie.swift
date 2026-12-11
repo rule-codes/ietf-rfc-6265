@@ -7,7 +7,7 @@ public import IETF_RFC_3986
 
 extension IETF.RFC.`6265`.Set {
 
-    public struct Cookie: Sendable {
+    @frozen public struct Cookie: Sendable {
 
         public var pair: IETF.RFC.`6265`.Cookie.Pair
 
@@ -27,7 +27,6 @@ extension IETF.RFC.`6265`.Set {
 
         public private(set) var extensions: [String]
 
-        /// A cookie with its attributes. `maxAge` is the Max-Age attribute, a number of seconds that can be 0 or negative (RFC 6265 section 5.2.2), of any integer type; a value outside `Int` is clamped to `Int.min` or `Int.max`, as the parser does.
         public init<MaxAge: BinaryInteger>(
             pair: IETF.RFC.`6265`.Cookie.Pair,
             // swift-linter:disable:next raw concept
@@ -189,7 +188,6 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
         )
     }
 
-    /// The Path attribute's value as a path, or `nil` when it does not start with `/`, is not a path, or holds a character that an attribute value cannot hold.
     private static func path(_ value: some StringProtocol) -> IETF.RFC.`3986`.URI.Path? {
         guard value.first == "/" else { return nil }
         let candidate: IETF.RFC.`3986`.URI.Path
