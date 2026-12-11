@@ -6,11 +6,20 @@ extension IETF.RFC.`6265`.Cookie {
 
         public let value: String
 
-        public init(name: String, value: String) throws(Error) {
-            guard Self.isToken(name) else { throw .invalidName(name) }
+        public init(name: IETF.RFC.`6265`.Cookie.Name, value: String) throws(Error) {
             guard Self.isCookieValue(value) else { throw .invalidValue(value) }
-            self.name = name
+            self.name = name.rawValue
             self.value = value
+        }
+
+        public init(name: String, value: String) throws(Error) {
+            let checked: IETF.RFC.`6265`.Cookie.Name
+            do throws(IETF.RFC.`6265`.Cookie.Name.Error) {
+                checked = try IETF.RFC.`6265`.Cookie.Name(name)
+            } catch {
+                throw .invalidName(name)
+            }
+            try self.init(name: checked, value: value)
         }
     }
 }
@@ -56,13 +65,6 @@ extension IETF.RFC.`6265`.Cookie.Pair: Equatable, Hashable, CustomStringConverti
 #endif
 
 extension IETF.RFC.`6265`.Cookie.Pair {
-
-    private static func isToken(_ name: String) -> Bool {
-        !name.isEmpty
-            && name.utf8.allSatisfy { byte in
-                (0x21...0x7E).contains(byte) && !#"()<>@,;:\"/[]?={}"#.utf8.contains(byte)
-            }
-    }
 
     private static func isCookieValue(_ value: String) -> Bool {
         var octets = value.utf8[...]

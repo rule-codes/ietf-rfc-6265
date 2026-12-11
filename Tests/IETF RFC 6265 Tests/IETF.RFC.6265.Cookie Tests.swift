@@ -120,6 +120,30 @@ extension `IETF.RFC.6265.Cookie Tests` {
             }
         }
 
+        @Test
+        func `a cookie name is checked against the token grammar`() throws {
+            #expect(try IETF.RFC.`6265`.Cookie.Name("refresh_token").rawValue == "refresh_token")
+            #expect(throws: IETF.RFC.`6265`.Cookie.Name.Error.empty) {
+                try IETF.RFC.`6265`.Cookie.Name("")
+            }
+            #expect(throws: IETF.RFC.`6265`.Cookie.Name.Error.invalidCharacter(UInt8(ascii: ";"))) {
+                try IETF.RFC.`6265`.Cookie.Name("a;b")
+            }
+        }
+
+        @Test
+        func `a pair from a checked name serializes as name and value`() throws {
+            let pair = try IETF.RFC.`6265`.Cookie.Pair(name: IETF.RFC.`6265`.Cookie.Name("SID"), value: "31d4")
+            #expect(pair.serialized == "SID=31d4")
+        }
+
+        @Test
+        func `a cookie gives the value of the first pair with a checked name`() throws {
+            let cookie = try IETF.RFC.`6265`.Cookie("a=1; b=2; a=3")
+            #expect(cookie.value(named: try IETF.RFC.`6265`.Cookie.Name("a")) == "1")
+            #expect(cookie.value(named: try IETF.RFC.`6265`.Cookie.Name("c")) == nil)
+        }
+
         @Test(arguments: ["1; evil=2", "1;evil=2", "a b", "a,b", "a\\b", "\"a", "a\r\nb", "é"])
         func `a value outside cookie-octet is rejected`(_ value: String) {
             #expect(throws: IETF.RFC.`6265`.Cookie.Pair.Error.invalidValue(value)) {
