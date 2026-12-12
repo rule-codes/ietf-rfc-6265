@@ -98,15 +98,30 @@ extension IETF.RFC.`6265`.Set.Cookie {
 extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertible {
 
     public var headerValue: String {
-        var components = [pair.serialized]
-        if let expires { components.append("Expires=\(expires)") }
-        if let maxAge { components.append("Max-Age=\(maxAge)") }
-        if let domain { components.append("Domain=\(domain)") }
-        if let path { components.append("Path=\(path)") }
-        if secure { components.append("Secure") }
-        if httpOnly { components.append("HttpOnly") }
-        components.append(contentsOf: extensions)
-        return components.joined(separator: "; ")
+        let maxAgeText = maxAge.map { String($0) }
+        let domainText = domain?.description
+        let pathText = path?.description
+        var capacity = pair.name.utf8.count + pair.value.utf8.count + 1
+        if let expires { capacity += expires.utf8.count + 10 }
+        if let maxAgeText { capacity += maxAgeText.utf8.count + 10 }
+        if let domainText { capacity += domainText.utf8.count + 9 }
+        if let pathText { capacity += pathText.utf8.count + 7 }
+        if secure { capacity += 8 }
+        if httpOnly { capacity += 10 }
+        for item in extensions { capacity += item.utf8.count + 2 }
+        var result = ""
+        result.reserveCapacity(capacity)
+        result += pair.name
+        result += "="
+        result += pair.value
+        if let expires { result += "; Expires=" + expires }
+        if let maxAgeText { result += "; Max-Age=" + maxAgeText }
+        if let domainText { result += "; Domain=" + domainText }
+        if let pathText { result += "; Path=" + pathText }
+        if secure { result += "; Secure" }
+        if httpOnly { result += "; HttpOnly" }
+        for item in extensions { result += "; " + item }
+        return result
     }
 
     public var description: String { headerValue }
@@ -117,15 +132,13 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
 
     public init(_ value: some StringProtocol) throws(Error) {
         guard !value.isEmpty else { throw .empty }
-        let string = String(value)[...]
-        var segments = string.split(separator: ";", omittingEmptySubsequences: false)[...]
-
-        guard let first = segments.popFirst() else { throw .empty }
+        let value = Substring(value)
+        let first = value.firstIndex(of: ";") ?? value.endIndex
         let pair: IETF.RFC.`6265`.Cookie.Pair
         do throws(IETF.RFC.`6265`.Cookie.Pair.Error) {
-            pair = try IETF.RFC.`6265`.Cookie.Pair.parse(Self.trimOWS(first))
+            pair = try IETF.RFC.`6265`.Cookie.Pair.parse(Self.trimOWS(value[..<first]))
         } catch {
-            throw .invalidPair(String(first), error)
+            throw .invalidPair(String(value[..<first]), error)
         }
         var expires: String?
         var maxAge: Int?
@@ -135,44 +148,41 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
         var httpOnly = false
         var extensions: [String] = []
 
-        for segment in segments {
-            let attribute = Self.trimOWS(segment)
-            let parts = attribute.split(
-                separator: "=",
-                maxSplits: 1,
-                omittingEmptySubsequences: false
-            )
-            let attributeValue = parts.count == 2 ? Self.trimOWS(parts[1]) : ""
+        var rest = first < value.endIndex ? value[value.index(after: first)...] : value[value.endIndex...]
+        var more = first < value.endIndex
+        while more {
+            let end = rest.firstIndex(of: ";") ?? rest.endIndex
+            let attribute = Self.trimOWS(rest[..<end])
+            more = end < rest.endIndex
+            if more { rest = rest[rest.index(after: end)...] }
 
-            switch Self.trimOWS(parts[0]).lowercased() {
-            case "expires":
+            let separator = attribute.firstIndex(of: "=")
+            let hasValue = separator != nil
+            let attributeName = Self.trimOWS(attribute[..<(separator ?? attribute.endIndex)])
+            let attributeValue = separator.map { Self.trimOWS(attribute[attribute.index(after: $0)...]) } ?? ""
+
+            if Self.isName(attributeName, "expires") {
                 expires = String(attributeValue)
-
-            case "max-age":
+            } else if Self.isName(attributeName, "max-age") {
                 let isNegative = attributeValue.first == "-"
                 let digits = isNegative ? attributeValue.dropFirst() : attributeValue
                 guard !digits.isEmpty, digits.utf8.allSatisfy({ (0x30...0x39).contains($0) }) else {
                     throw .invalidMaxAge(String(attributeValue))
                 }
                 maxAge = Int(attributeValue) ?? (isNegative ? Int.min : Int.max)
-
-            case "domain":
+            } else if Self.isName(attributeName, "domain") {
                 do throws(IETF.RFC.`1123`.Domain.Error) {
                     domain = try IETF.RFC.`1123`.Domain(attributeValue.first == "." ? attributeValue.dropFirst() : attributeValue)
                 } catch {
                     domain = nil
                 }
-
-            case "path":
+            } else if Self.isName(attributeName, "path") {
                 path = Self.path(attributeValue)
-
-            case "secure" where parts.count == 1:
+            } else if !hasValue, Self.isName(attributeName, "secure") {
                 secure = true
-
-            case "httponly" where parts.count == 1:
+            } else if !hasValue, Self.isName(attributeName, "httponly") {
                 httpOnly = true
-
-            default:
+            } else {
                 extensions.append(String(attribute))
             }
         }
@@ -201,6 +211,12 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
 
     private static func isAttributeValue(_ value: some StringProtocol) -> Bool {
         value.utf8.allSatisfy { byte in (0x20...0x7E).contains(byte) && byte != 0x3B }
+    }
+
+    private static func isName(_ name: Substring, _ lowercase: String) -> Bool {
+        name.utf8.elementsEqual(lowercase.utf8) { byte, expected in
+            ((0x41...0x5A).contains(byte) ? byte | 0x20 : byte) == expected
+        }
     }
 
     private static func trimOWS(_ value: Substring) -> Substring {

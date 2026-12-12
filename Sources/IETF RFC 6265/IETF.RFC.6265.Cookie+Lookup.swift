@@ -9,6 +9,18 @@ extension IETF.RFC.`6265`.Cookie {
     }
 
     public static func value(named name: some StringProtocol, in header: some StringProtocol) -> String? {
-        parse(skippingInvalidPairs: header).value(named: name)
+        var found: String?
+        Self.forEachSegment(of: header) { segment in
+            let pair: Pair
+            do throws(Pair.Error) {
+                pair = try Pair.parse(segment)
+            } catch {
+                return true
+            }
+            guard pair.name == name else { return true }
+            found = pair.value
+            return false
+        }
+        return found
     }
 }

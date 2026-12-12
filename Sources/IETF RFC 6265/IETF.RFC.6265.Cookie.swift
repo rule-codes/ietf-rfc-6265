@@ -13,7 +13,17 @@ extension IETF.RFC.`6265` {
 extension IETF.RFC.`6265`.Cookie: Equatable, Hashable, CustomStringConvertible {
 
     public var headerValue: String {
-        pairs.map { $0.serialized }.joined(separator: "; ")
+        var capacity = 0
+        for pair in pairs { capacity += pair.name.utf8.count + pair.value.utf8.count + 3 }
+        var result = ""
+        result.reserveCapacity(capacity)
+        for pair in pairs {
+            if !result.isEmpty { result += "; " }
+            result += pair.name
+            result += "="
+            result += pair.value
+        }
+        return result
     }
 
     public var description: String { headerValue }
@@ -24,48 +34,58 @@ extension IETF.RFC.`6265`.Cookie: Equatable, Hashable, CustomStringConvertible {
 
     public static func parse(skippingInvalidPairs value: some StringProtocol) -> Self {
         var pairs: [Pair] = []
-        for segment in Self.pairSegments(of: String(value)[...]) {
-            let pair: Pair
+        pairs.reserveCapacity(Self.pairCount(of: value))
+        Self.forEachSegment(of: value) { segment in
             do throws(Pair.Error) {
-                pair = try Pair.parse(segment)
+                pairs.append(try Pair.parse(segment))
             } catch {
-                continue
             }
-            pairs.append(pair)
+            return true
         }
         return Self(pairs: pairs)
     }
 
     public init(_ value: some StringProtocol) throws(Error) {
         guard !value.isEmpty else { throw .emptyCookieString }
-
         var pairs: [Pair] = []
-        for segment in Self.pairSegments(of: String(value)[...]) {
+        pairs.reserveCapacity(Self.pairCount(of: value))
+        var failure: IETF.RFC.`6265`.Cookie.Error?
+        Self.forEachSegment(of: value) { segment in
             do throws(Pair.Error) {
                 pairs.append(try Pair.parse(segment))
+                return true
             } catch {
-                throw .invalidPair(String(segment), error)
+                failure = .invalidPair(String(segment), error)
+                return false
             }
         }
+        if let failure { throw failure }
         self.pairs = pairs
     }
 
-    private static func pairSegments(of value: Substring) -> [Substring] {
-        var segments: [Substring] = []
+    static func pairCount(of value: some StringProtocol) -> Int {
+        var count = 1
+        Self.forEachSegment(of: value) { _ in
+            count += 1
+            return true
+        }
+        return count - 1
+    }
+
+    static func forEachSegment<Text: StringProtocol>(of value: Text, _ body: (Text.SubSequence) -> Bool) {
         var start = value.startIndex
         var index = value.startIndex
         while index < value.endIndex {
             let next = value.index(after: index)
             if value[index] == ";", next < value.endIndex, value[next] == " " {
-                segments.append(value[start..<index])
+                guard body(value[start..<index]) else { return }
                 start = value.index(after: next)
                 index = start
             } else {
                 index = next
             }
         }
-        segments.append(value[start...])
-        return segments
+        _ = body(value[start...])
     }
 }
 
