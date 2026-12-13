@@ -6,7 +6,6 @@
 
     extension Allocations {
         typealias Cookie = IETF.RFC.`6265`.Cookie
-        typealias SetCookie = IETF.RFC.`6265`.Set.Cookie
 
         @Test
         func `cookie name`() throws {
@@ -85,9 +84,9 @@
         func `set cookie`() throws {
             let pair = try Cookie.Pair(name: "sid", value: "abc")
             let line = "sid=abc; Max-Age=60; Path=/; Secure; HttpOnly"
-            let cookie = try SetCookie(line)
+            let cookie = try IETF.RFC.`6265`.Set.Cookie(line)
             Self.record("IETF.RFC.`6265`.Set.Cookie.init(pair:expires:maxAge:domain:path:secure:httpOnly:extensions:)", expected: 0) {
-                do { Benchmark.consume(try SetCookie(pair: pair, maxAge: 60, secure: true, httpOnly: true)) } catch {}
+                do { Benchmark.consume(try IETF.RFC.`6265`.Set.Cookie(pair: pair, maxAge: 60, secure: true, httpOnly: true)) } catch {}
             }
             Self.record("IETF.RFC.`6265`.Set.Cookie.headerValue", expected: 1) {
                 Benchmark.consume(cookie.headerValue)
@@ -96,15 +95,15 @@
                 Benchmark.consume(cookie.description)
             }
             Self.record("IETF.RFC.`6265`.Set.Cookie.parse(_:)", expected: 1) {
-                do { Benchmark.consume(try SetCookie.parse(line)) } catch {}
+                do { Benchmark.consume(try IETF.RFC.`6265`.Set.Cookie.parse(line)) } catch {}
             }
             Self.record("IETF.RFC.`6265`.Set.Cookie.init(_:)", expected: 1) {
-                do { Benchmark.consume(try SetCookie(line)) } catch {}
+                do { Benchmark.consume(try IETF.RFC.`6265`.Set.Cookie(line)) } catch {}
             }
             let decoder = JSONDecoder()
             let data = try JSONEncoder().encode(cookie)
             Self.record("IETF.RFC.`6265`.Set.Cookie.init(from:)", expected: 20) {
-                do { Benchmark.consume(try decoder.decode(SetCookie.self, from: data)) } catch {}
+                do { Benchmark.consume(try decoder.decode(IETF.RFC.`6265`.Set.Cookie.self, from: data)) } catch {}
             }
         }
     }

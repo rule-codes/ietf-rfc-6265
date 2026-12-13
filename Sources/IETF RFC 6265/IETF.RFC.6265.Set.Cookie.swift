@@ -58,43 +58,6 @@ extension IETF.RFC.`6265`.Set {
     }
 }
 
-extension IETF.RFC.`6265`.Set.Cookie {
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: .init(pair: $0, expires: $1, maxAge: $2 as Int?, domain: $3, path: $4, secure: $5, httpOnly: $6, extensions: $7)"
-    )
-    @_disfavoredOverload
-    public init(
-        pair: IETF.RFC.`6265`.Cookie.Pair,
-        // swift-linter:disable:next raw concept
-        // REASON: The Expires attribute's text, as in the initializer this one forwards to.
-        expires: String? = nil,
-        maxAge: Int? = nil,
-        domain: IETF.RFC.`1123`.Domain? = nil,
-        path: IETF.RFC.`3986`.URI.Path? = nil,
-        // swift-linter:disable:next bool public parameter
-        // REASON: The forwarder keeps the old signature; the initializer it forwards to stores secure as the property of that name.
-        secure: Bool = false,
-        // swift-linter:disable:next bool public parameter
-        // REASON: The forwarder keeps the old signature; the initializer it forwards to stores httpOnly as the property of that name.
-        httpOnly: Bool = false,
-        extensions: [String] = []
-    ) throws(Error) {
-        try self.init(
-            pair: pair,
-            expires: expires,
-            maxAge: maxAge as Int?,
-            domain: domain,
-            path: path,
-            secure: secure,
-            httpOnly: httpOnly,
-            extensions: extensions
-        )
-    }
-}
-
 extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertible {
 
     public var headerValue: String {
