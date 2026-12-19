@@ -11,9 +11,7 @@ extension IETF.RFC.`6265`.Set {
 
         public var pair: IETF.RFC.`6265`.Cookie.Pair
 
-        // swift-linter:disable:next raw concept
-        // REASON: The Expires attribute's text, kept as sent so a Set-Cookie line round-trips; RFC 6265 5.1.1 has user agents parse it leniently and the tests keep expires=now; looked at RFC_3339.DateTime, ISO_8601.DateTime and HTTP.Date, which would lose such values, and none is among this package's dependencies.
-        public private(set) var expires: String?
+        public var expires: Expires?
 
         public var maxAge: Int?
 
@@ -29,9 +27,7 @@ extension IETF.RFC.`6265`.Set {
 
         public init<MaxAge: BinaryInteger>(
             pair: IETF.RFC.`6265`.Cookie.Pair,
-            // swift-linter:disable:next raw concept
-            // REASON: The Expires attribute's text, kept as sent so a Set-Cookie line round-trips; RFC 6265 5.1.1 has user agents parse it leniently and the tests keep expires=now; looked at RFC_3339.DateTime, ISO_8601.DateTime and HTTP.Date, which would lose such values, and none is among this package's dependencies.
-            expires: String? = nil,
+            expires: Expires? = nil,
             maxAge: MaxAge? = Int?.none,
             domain: IETF.RFC.`1123`.Domain? = nil,
             path: IETF.RFC.`3986`.URI.Path? = nil,
@@ -41,7 +37,6 @@ extension IETF.RFC.`6265`.Set {
             httpOnly: Bool = false,
             extensions: [String] = []
         ) throws(Error) {
-            if let expires, !Self.isAttributeValue(expires) { throw .invalidExpires(expires) }
             if let path, !Self.isAttributeValue(path.description) { throw .invalidPath(path.description) }
             if let invalid = extensions.first(where: { !Self.isAttributeValue($0) }) {
                 throw .invalidExtension(invalid)
@@ -65,7 +60,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
         let domainText = domain?.description
         let pathText = path?.description
         var capacity = pair.name.utf8.count + pair.value.utf8.count + 1
-        if let expires { capacity += expires.utf8.count + 10 }
+        if let expires { capacity += expires.text.utf8.count + 10 }
         if let maxAgeText { capacity += maxAgeText.utf8.count + 10 }
         if let domainText { capacity += domainText.utf8.count + 9 }
         if let pathText { capacity += pathText.utf8.count + 7 }
@@ -77,7 +72,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
         result += pair.name
         result += "="
         result += pair.value
-        if let expires { result += "; Expires=" + expires }
+        if let expires { result += "; Expires=" + expires.text }
         if let maxAgeText { result += "; Max-Age=" + maxAgeText }
         if let domainText { result += "; Domain=" + domainText }
         if let pathText { result += "; Path=" + pathText }
@@ -103,7 +98,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
         } catch {
             throw .invalidPair(String(value[..<first]), error)
         }
-        var expires: String?
+        var expires: Expires?
         var maxAge: Int?
         var domain: IETF.RFC.`1123`.Domain?
         var path: IETF.RFC.`3986`.URI.Path?
@@ -125,7 +120,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
             let attributeValue = separator.map { Self.trimOWS(attribute[attribute.index(after: $0)...]) } ?? ""
 
             if Self.isName(attributeName, "expires") {
-                expires = String(attributeValue)
+                expires = try Expires(String(attributeValue))
             } else if Self.isName(attributeName, "max-age") {
                 let isNegative = attributeValue.first == "-"
                 let digits = isNegative ? attributeValue.dropFirst() : attributeValue
@@ -172,7 +167,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
         return isAttributeValue(candidate.description) ? candidate : nil
     }
 
-    private static func isAttributeValue(_ value: some StringProtocol) -> Bool {
+    static func isAttributeValue(_ value: some StringProtocol) -> Bool {
         value.utf8.allSatisfy { byte in (0x20...0x7E).contains(byte) && byte != 0x3B }
     }
 
@@ -207,7 +202,7 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
             let container = try decoder.container(keyedBy: CodingKeys.self)
             try self.init(
                 pair: try container.decode(IETF.RFC.`6265`.Cookie.Pair.self, forKey: .pair),
-                expires: try container.decodeIfPresent(String.self, forKey: .expires),
+                expires: try container.decodeIfPresent(Expires.self, forKey: .expires),
                 maxAge: try container.decodeIfPresent(Int.self, forKey: .maxAge),
                 domain: try container.decodeIfPresent(IETF.RFC.`1123`.Domain.self, forKey: .domain),
                 path: try container.decodeIfPresent(IETF.RFC.`3986`.URI.Path.self, forKey: .path),

@@ -48,7 +48,7 @@ extension `IETF.RFC.6265.Set.Cookie Tests` {
                 "lang=en-US; Expires=Wed, 09 Jun 2021 10:18:14 GMT"
             )
             #expect(try third.pair == .init(name: "lang", value: "en-US"))
-            #expect(third.expires == "Wed, 09 Jun 2021 10:18:14 GMT")
+            #expect(third.expires?.text == "Wed, 09 Jun 2021 10:18:14 GMT")
         }
 
         @Test
@@ -61,7 +61,7 @@ extension `IETF.RFC.6265.Set.Cookie Tests` {
         func `serializes attributes in grammar order`() throws {
             let setCookie = try IETF.RFC.`6265`.Set.Cookie(
                 pair: try .init(name: "SID", value: "31d4d96e407aad42"),
-                expires: "Wed, 09 Jun 2021 10:18:14 GMT",
+                expires: try .init("Wed, 09 Jun 2021 10:18:14 GMT"),
                 maxAge: 3600,
                 domain: try IETF.RFC.`1123`.Domain("example.com"),
                 path: try IETF.RFC.`3986`.URI.Path("/"),
@@ -117,7 +117,7 @@ extension `IETF.RFC.6265.Set.Cookie Tests` {
             let setCookie = try IETF.RFC.`6265`.Set.Cookie(
                 "id=1; expires=now; MAX-AGE=1; domain=example.com; PATH=/; secure; HTTPONLY"
             )
-            #expect(setCookie.expires == "now")
+            #expect(setCookie.expires?.text == "now")
             #expect(setCookie.maxAge == 1)
             #expect(setCookie.domain?.name == "example.com")
             #expect(setCookie.path?.description == "/")
@@ -161,7 +161,7 @@ extension `IETF.RFC.6265.Set.Cookie Tests` {
         func `an Expires that would break the header is rejected`(_ expires: String) throws {
             let pair = try IETF.RFC.`6265`.Cookie.Pair(name: "id", value: "1")
             #expect(throws: IETF.RFC.`6265`.Set.Cookie.Error.invalidExpires(expires)) {
-                try IETF.RFC.`6265`.Set.Cookie(pair: pair, expires: expires)
+                try IETF.RFC.`6265`.Set.Cookie(pair: pair, expires: try .init(expires))
             }
         }
 
