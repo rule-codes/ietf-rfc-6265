@@ -40,7 +40,6 @@ let package = Package(
                     package: "ietf-rfc-3986",
                     condition: .when(platforms: [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS, .linux, .windows, .android, .openbsd])
                 ),
-                .product(name: "IETF RFC 9110", package: "ietf-rfc-9110"),
             ]
         ),
         .testTarget(
