@@ -1,9 +1,5 @@
 public import IETF_RFC_1123
 public import IETF_RFC_3986
-#if !hasFeature(Embedded)
-    import IETF_RFC_1123_Foundation_Integration
-    import IETF_RFC_3986_Foundation_Integration
-#endif
 
 extension IETF.RFC.`6265`.Set {
 
@@ -200,16 +196,52 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
 
         public init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
+            var domain: IETF.RFC.`1123`.Domain?
+            if let text = try container.decodeIfPresent(String.self, forKey: .domain) {
+                do throws(IETF.RFC.`1123`.Domain.Error) {
+                    domain = try IETF.RFC.`1123`.Domain(text)
+                } catch {
+                    throw DecodingError.dataCorruptedError(
+                        forKey: .domain,
+                        in: container,
+                        debugDescription: "Invalid RFC 1123 domain: \(error.description)"
+                    )
+                }
+            }
+            var path: IETF.RFC.`3986`.URI.Path?
+            if let text = try container.decodeIfPresent(String.self, forKey: .path) {
+                do throws(IETF.RFC.`3986`.URI.Path.Error) {
+                    path = try IETF.RFC.`3986`.URI.Path(text)
+                } catch {
+                    throw DecodingError.dataCorruptedError(
+                        forKey: .path,
+                        in: container,
+                        debugDescription: "Invalid path: \(error.description)"
+                    )
+                }
+            }
             try self.init(
                 pair: try container.decode(IETF.RFC.`6265`.Cookie.Pair.self, forKey: .pair),
                 expires: try container.decodeIfPresent(Expires.self, forKey: .expires),
                 maxAge: try container.decodeIfPresent(Int.self, forKey: .maxAge),
-                domain: try container.decodeIfPresent(IETF.RFC.`1123`.Domain.self, forKey: .domain),
-                path: try container.decodeIfPresent(IETF.RFC.`3986`.URI.Path.self, forKey: .path),
+                domain: domain,
+                path: path,
                 secure: try container.decode(Bool.self, forKey: .secure),
                 httpOnly: try container.decode(Bool.self, forKey: .httpOnly),
                 extensions: try container.decode([String].self, forKey: .extensions)
             )
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(pair, forKey: .pair)
+            try container.encodeIfPresent(expires, forKey: .expires)
+            try container.encodeIfPresent(maxAge, forKey: .maxAge)
+            try container.encodeIfPresent(domain?.description, forKey: .domain)
+            try container.encodeIfPresent(path?.description, forKey: .path)
+            try container.encode(secure, forKey: .secure)
+            try container.encode(httpOnly, forKey: .httpOnly)
+            try container.encode(extensions, forKey: .extensions)
         }
     }
 #endif

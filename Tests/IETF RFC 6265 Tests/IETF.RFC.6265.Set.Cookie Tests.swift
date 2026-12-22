@@ -198,6 +198,29 @@ extension `IETF.RFC.6265.Set.Cookie Tests` {
         }
 
         @Test
+        func `Domain and Path are coded as strings`() throws {
+            let setCookie = try IETF.RFC.`6265`.Set.Cookie("id=1; Domain=example.com; Path=/a/b")
+            let data = try JSONEncoder().encode(setCookie)
+            let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+            #expect(object["domain"] as? String == "example.com")
+            #expect(object["path"] as? String == "/a/b")
+            #expect(try JSONDecoder().decode(IETF.RFC.`6265`.Set.Cookie.self, from: data) == setCookie)
+        }
+
+        @Test(arguments: [#""domain":"a..b""#, #""path":"/%zz""#])
+        func `a decoded Domain or Path that does not parse is corrupted data`(_ member: String) {
+            let json =
+                #"{"pair":{"name":"id","value":"1"},"secure":false,"httpOnly":false,"extensions":[],"#
+                + member + "}"
+            #expect {
+                try JSONDecoder().decode(IETF.RFC.`6265`.Set.Cookie.self, from: Data(json.utf8))
+            } throws: { error in
+                guard case DecodingError.dataCorrupted = error else { return false }
+                return true
+            }
+        }
+
+        @Test
         func `optional whitespace around attributes is trimmed`() throws {
             let setCookie = try IETF.RFC.`6265`.Set.Cookie("  id=1 ;  Path = /  ; Secure ")
             #expect(try setCookie.pair == .init(name: "id", value: "1"))
