@@ -1,6 +1,6 @@
 extension IETF.RFC.`6265`.Cookie {
 
-    @frozen public struct Name: Sendable, Hashable {
+    @frozen public struct Name: Hashable {
 
         public let rawValue: String
 

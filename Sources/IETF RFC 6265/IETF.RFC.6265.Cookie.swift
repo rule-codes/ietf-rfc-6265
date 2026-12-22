@@ -1,6 +1,6 @@
 extension IETF.RFC.`6265` {
 
-    @frozen public struct Cookie: Sendable {
+    @frozen public struct Cookie {
 
         public var pairs: [Pair]
 

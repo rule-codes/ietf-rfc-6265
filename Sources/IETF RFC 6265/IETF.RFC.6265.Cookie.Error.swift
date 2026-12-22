@@ -1,6 +1,6 @@
 extension IETF.RFC.`6265`.Cookie {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case emptyCookieString
 
@@ -19,3 +19,5 @@ extension IETF.RFC.`6265`.Cookie.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`6265`.Cookie.Error: Swift.Hashable {}

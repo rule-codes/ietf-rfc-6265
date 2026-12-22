@@ -1,6 +1,6 @@
 extension IETF.RFC.`6265`.Cookie {
 
-    @frozen public struct Pair: Sendable {
+    @frozen public struct Pair {
 
         public let name: String
 
@@ -67,7 +67,7 @@ extension IETF.RFC.`6265`.Cookie.Pair: Equatable, Hashable, CustomStringConverti
 extension IETF.RFC.`6265`.Cookie.Pair {
 
     private static func isCookieValue(_ value: String) -> Bool {
-        var octets = value.utf8[...]
+        var octets = value.utf8[value.utf8.startIndex...]
         if octets.count >= 2, octets.first == 0x22, octets.last == 0x22 {
             octets = octets.dropFirst().dropLast()
         }

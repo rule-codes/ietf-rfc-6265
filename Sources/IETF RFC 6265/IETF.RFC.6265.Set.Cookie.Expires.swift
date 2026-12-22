@@ -1,6 +1,6 @@
 extension IETF.RFC.`6265`.Set.Cookie {
 
-    @frozen public struct Expires: Sendable {
+    @frozen public struct Expires {
 
         public let text: String
 

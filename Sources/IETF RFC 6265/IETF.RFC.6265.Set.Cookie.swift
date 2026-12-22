@@ -3,7 +3,7 @@ public import IETF_RFC_3986
 
 extension IETF.RFC.`6265`.Set {
 
-    @frozen public struct Cookie: Sendable {
+    @frozen public struct Cookie {
 
         public var pair: IETF.RFC.`6265`.Cookie.Pair
 
