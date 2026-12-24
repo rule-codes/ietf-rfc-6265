@@ -249,3 +249,10 @@ extension `IETF.RFC.6265.Set.Cookie Tests` {
         }
     }
 }
+
+extension `IETF.RFC.6265.Set.Cookie Tests` {
+    @Test func `a path with a byte outside pchar is percent-encoded`() throws {
+        let cookie = try IETF.RFC.`6265`.Set.Cookie("id=1; Path=/a b")
+        #expect(cookie.path?.description == "/a%20b")
+    }
+}

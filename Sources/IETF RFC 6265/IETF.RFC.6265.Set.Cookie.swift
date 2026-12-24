@@ -154,9 +154,11 @@ extension IETF.RFC.`6265`.Set.Cookie: Equatable, Hashable, CustomStringConvertib
 
     private static func path(_ value: some StringProtocol) -> IETF.RFC.`3986`.URI.Path? {
         guard value.first == "/" else { return nil }
+        let allowed = IETF.RFC.`3986`.ByteSet.pathSegment.union(IETF.RFC.`3986`.ByteSet(ascii: "/%"))
+        let encoded = String(decoding: IETF.RFC.`3986`.percentEncode(value.utf8, allowing: allowed), as: UTF8.self)
         let candidate: IETF.RFC.`3986`.URI.Path
         do throws(IETF.RFC.`3986`.URI.Path.Error) {
-            candidate = try IETF.RFC.`3986`.URI.Path(value)
+            candidate = try IETF.RFC.`3986`.URI.Path(encoded)
         } catch {
             return nil
         }
